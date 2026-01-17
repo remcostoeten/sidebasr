@@ -31,7 +31,11 @@ import {
   Security,
   Notification,
   Integration,
+  Light,
+  Asleep,
+  Laptop
 } from "@carbon/icons-react";
+import { useTheme } from "next-themes";
 
 /** ======================= Top-Level Configuration ======================= */
 
@@ -69,7 +73,7 @@ const SIDEBAR_CONFIG = {
   PERSIST_STATE: true,               // Persist sidebar state in localStorage
 
   // Content filtering
-  HIDE_SECTIONS: [],                 // Array of section IDs to hide (e.g., ['analytics', 'files'])
+  HIDE_SECTIONS: [] as string[],     // Array of section IDs to hide (e.g., ['analytics', 'files'])
   DEFAULT_SECTION: 'dashboard',      // Default active section when component loads
 
   // Advanced settings
@@ -80,8 +84,8 @@ const SIDEBAR_CONFIG = {
 
 // Animation easing constants
 const ANIMATION = {
-  SPRING_EASING: "cubic-bezier(0.25, 1.1, 0.4, 1)",
-  SPRING_IN: "cubic-bezier(0.68, -0.55, 0.265, 1.55)",
+  SPRING_EASING: "cubic-bezier(0.4, 0, 0.2, 1)", // Replaced spring with standard ease
+  SPRING_IN: "cubic-bezier(0.4, 0, 0.2, 1)",
   STANDARD_EASING: "cubic-bezier(0.4, 0, 0.2, 1)",
 } as const;
 
@@ -120,13 +124,13 @@ const svgPaths = {
 
 function InterfacesLogoSquare() {
   return (
-    <div className="aspect-[24/24] grow min-h-px min-w-px overflow-clip relative shrink-0">
+    <div className="aspect-[24/24] grow min-h-px min-w-px overflow-clip relative shrink-0 text-foreground">
       <div className="absolute aspect-[24/16] left-0 right-0 top-1/2 -translate-y-1/2">
         <svg className="block size-full" fill="none" viewBox="0 0 24 16">
           <g>
-            <path d={svgPaths.p36880f80} fill="#FAFAFA" />
-            <path d={svgPaths.p355df480} fill="#FAFAFA" />
-            <path d={svgPaths.pfa0d600} fill="#FAFAFA" />
+            <path d={svgPaths.p36880f80} fill="currentColor" />
+            <path d={svgPaths.p355df480} fill="currentColor" />
+            <path d={svgPaths.pfa0d600} fill="currentColor" />
           </g>
         </svg>
       </div>
@@ -134,34 +138,15 @@ function InterfacesLogoSquare() {
   );
 }
 
-function BrandBadge() {
-  return (
-    <div className="relative shrink-0 w-full">
-      <div className="flex items-center p-1 w-full">
-        <div className="h-10 w-8 flex items-center justify-center pl-2">
-          <InterfacesLogoSquare />
-        </div>
-        <div className="px-2 py-1">
-          <div className="font-['Lexend:SemiBold',sans-serif] text-[16px] text-neutral-50">
-            Interfaces
-          </div>
-        </div>
-      </div>
-    </div>
-  );
-}
-
-/* --------------------------------- Avatar -------------------------------- */
-
 function AvatarCircle() {
   return (
-    <div className="relative rounded-full shrink-0 size-8 bg-black">
+    <div className="relative rounded-full shrink-0 size-8 bg-background">
       <div className="flex items-center justify-center size-8">
-        <UserIcon size={16} className="text-neutral-50" />
+        <UserIcon size={16} className="text-foreground" />
       </div>
       <div
         aria-hidden="true"
-        className="absolute inset-0 rounded-full border border-neutral-800 pointer-events-none"
+        className="absolute inset-0 rounded-full border border-border pointer-events-none"
       />
     </div>
   );
@@ -174,32 +159,28 @@ function SearchContainer({ isCollapsed = false }: { isCollapsed?: boolean }) {
 
   return (
     <div
-      className={`relative shrink-0 transition-all duration-500 ${
-        isCollapsed ? "w-full flex justify-center" : "w-full"
-      }`}
+      className={`relative shrink-0 transition-all duration-500 ${isCollapsed ? "w-full flex justify-center" : "w-full"
+        }`}
       style={{ transitionTimingFunction: ANIMATION.SPRING_EASING }}
     >
       <div
-        className={`bg-black h-10 relative rounded-lg flex items-center transition-all duration-500 ${
-          isCollapsed ? "w-10 min-w-10 justify-center" : "w-full"
-        }`}
+        className={`bg-background h-10 relative rounded-lg flex items-center transition-all duration-500 ${isCollapsed ? "w-10 min-w-10 justify-center" : "w-full"
+          }`}
         style={{ transitionTimingFunction: ANIMATION.SPRING_EASING }}
       >
         <div
-          className={`flex items-center justify-center shrink-0 transition-all duration-500 ${
-            isCollapsed ? "p-1" : "px-1"
-          }`}
+          className={`flex items-center justify-center shrink-0 transition-all duration-500 ${isCollapsed ? "p-1" : "px-1"
+            }`}
           style={{ transitionTimingFunction: ANIMATION.SPRING_EASING }}
         >
           <div className="size-8 flex items-center justify-center">
-            <SearchIcon size={16} className="text-neutral-50" />
+            <SearchIcon size={16} className="text-foreground" />
           </div>
         </div>
 
         <div
-          className={`flex-1 relative transition-opacity duration-500 overflow-hidden ${
-            isCollapsed ? "opacity-0 w-0" : "opacity-100"
-          }`}
+          className={`flex-1 relative transition-opacity duration-500 overflow-hidden ${isCollapsed ? "opacity-0 w-0" : "opacity-100"
+            }`}
           style={{ transitionTimingFunction: ANIMATION.SPRING_EASING }}
         >
           <div className="flex flex-col justify-center size-full">
@@ -209,7 +190,7 @@ function SearchContainer({ isCollapsed = false }: { isCollapsed?: boolean }) {
                 placeholder="Search..."
                 value={searchValue}
                 onChange={(e) => setSearchValue(e.target.value)}
-                className="w-full bg-transparent border-none outline-none font-['Lexend:Regular',sans-serif] text-[14px] text-neutral-50 placeholder:text-neutral-400 leading-[20px]"
+                className="w-full bg-transparent border-none outline-none font-['Lexend:Regular',sans-serif] text-[14px] text-foreground placeholder:text-muted-foreground leading-[20px]"
                 tabIndex={isCollapsed ? -1 : 0}
               />
             </div>
@@ -218,7 +199,7 @@ function SearchContainer({ isCollapsed = false }: { isCollapsed?: boolean }) {
 
         <div
           aria-hidden="true"
-          className="absolute inset-0 rounded-lg border border-neutral-800 pointer-events-none"
+          className="absolute inset-0 rounded-lg border border-border pointer-events-none"
         />
       </div>
     </div>
@@ -251,9 +232,9 @@ function getSidebarContent(activeSection: string): SidebarContent {
         {
           title: "Dashboard Types",
           items: [
-            { icon: <View size={16} className="text-neutral-50" />, label: "Overview", isActive: true },
+            { icon: <View size={16} className="text-foreground" />, label: "Overview", isActive: true },
             {
-              icon: <Dashboard size={16} className="text-neutral-50" />,
+              icon: <Dashboard size={16} className="text-foreground" />,
               label: "Executive Summary",
               hasDropdown: true,
               children: [
@@ -264,7 +245,7 @@ function getSidebarContent(activeSection: string): SidebarContent {
               ],
             },
             {
-              icon: <ChartBar size={16} className="text-neutral-50" />,
+              icon: <ChartBar size={16} className="text-foreground" />,
               label: "Operations Dashboard",
               hasDropdown: true,
               children: [
@@ -275,7 +256,7 @@ function getSidebarContent(activeSection: string): SidebarContent {
               ],
             },
             {
-              icon: <Analytics size={16} className="text-neutral-50" />,
+              icon: <Analytics size={16} className="text-foreground" />,
               label: "Financial Dashboard",
               hasDropdown: true,
               children: [
@@ -291,7 +272,7 @@ function getSidebarContent(activeSection: string): SidebarContent {
           title: "Report Summaries",
           items: [
             {
-              icon: <Report size={16} className="text-neutral-50" />,
+              icon: <Report size={16} className="text-foreground" />,
               label: "Weekly Reports",
               hasDropdown: true,
               children: [
@@ -302,7 +283,7 @@ function getSidebarContent(activeSection: string): SidebarContent {
               ],
             },
             {
-              icon: <StarFilled size={16} className="text-neutral-50" />,
+              icon: <StarFilled size={16} className="text-foreground" />,
               label: "Monthly Insights",
               hasDropdown: true,
               children: [
@@ -313,7 +294,7 @@ function getSidebarContent(activeSection: string): SidebarContent {
               ],
             },
             {
-              icon: <View size={16} className="text-neutral-50" />,
+              icon: <View size={16} className="text-foreground" />,
               label: "Quarterly Analysis",
               hasDropdown: true,
               children: [
@@ -329,7 +310,7 @@ function getSidebarContent(activeSection: string): SidebarContent {
           title: "Business Intelligence",
           items: [
             {
-              icon: <ChartBar size={16} className="text-neutral-50" />,
+              icon: <ChartBar size={16} className="text-foreground" />,
               label: "Performance Metrics",
               hasDropdown: true,
               children: [
@@ -340,7 +321,7 @@ function getSidebarContent(activeSection: string): SidebarContent {
               ],
             },
             {
-              icon: <Analytics size={16} className="text-neutral-50" />,
+              icon: <Analytics size={16} className="text-foreground" />,
               label: "Predictive Analytics",
               hasDropdown: true,
               children: [
@@ -361,40 +342,40 @@ function getSidebarContent(activeSection: string): SidebarContent {
         {
           title: "Quick Actions",
           items: [
-            { icon: <AddLarge size={16} className="text-neutral-50" />, label: "New task" },
-            { icon: <Filter size={16} className="text-neutral-50" />, label: "Filter tasks" },
+            { icon: <AddLarge size={16} className="text-foreground" />, label: "New task" },
+            { icon: <Filter size={16} className="text-foreground" />, label: "Filter tasks" },
           ],
         },
         {
           title: "My Tasks",
           items: [
             {
-              icon: <Time size={16} className="text-neutral-50" />,
+              icon: <Time size={16} className="text-foreground" />,
               label: "Due today",
               hasDropdown: true,
               children: [
-                { icon: <Flag size={14} className="text-neutral-300" />, label: "Review design mockups" },
-                { icon: <CheckmarkOutline size={14} className="text-neutral-300" />, label: "Update documentation" },
-                { icon: <InProgress size={14} className="text-neutral-300" />, label: "Test new feature" },
+                { icon: <Flag size={14} className="text-foreground" />, label: "Review design mockups" },
+                { icon: <CheckmarkOutline size={14} className="text-foreground" />, label: "Update documentation" },
+                { icon: <InProgress size={14} className="text-foreground" />, label: "Test new feature" },
               ],
             },
             {
-              icon: <InProgress size={16} className="text-neutral-50" />,
+              icon: <InProgress size={16} className="text-foreground" />,
               label: "In progress",
               hasDropdown: true,
               children: [
-                { icon: <Task size={14} className="text-neutral-300" />, label: "Implement user auth" },
-                { icon: <Task size={14} className="text-neutral-300" />, label: "Database migration" },
+                { icon: <Task size={14} className="text-foreground" />, label: "Implement user auth" },
+                { icon: <Task size={14} className="text-foreground" />, label: "Database migration" },
               ],
             },
             {
-              icon: <CheckmarkOutline size={16} className="text-neutral-50" />,
+              icon: <CheckmarkOutline size={16} className="text-foreground" />,
               label: "Completed",
               hasDropdown: true,
               children: [
-                { icon: <CheckmarkOutline size={14} className="text-neutral-300" />, label: "Fixed login bug" },
-                { icon: <CheckmarkOutline size={14} className="text-neutral-300" />, label: "Updated dependencies" },
-                { icon: <CheckmarkOutline size={14} className="text-neutral-300" />, label: "Code review completed" },
+                { icon: <CheckmarkOutline size={14} className="text-foreground" />, label: "Fixed login bug" },
+                { icon: <CheckmarkOutline size={14} className="text-foreground" />, label: "Updated dependencies" },
+                { icon: <CheckmarkOutline size={14} className="text-foreground" />, label: "Code review completed" },
               ],
             },
           ],
@@ -403,7 +384,7 @@ function getSidebarContent(activeSection: string): SidebarContent {
           title: "Other",
           items: [
             {
-              icon: <Flag size={16} className="text-neutral-50" />,
+              icon: <Flag size={16} className="text-foreground" />,
               label: "Priority tasks",
               hasDropdown: true,
               children: [
@@ -411,7 +392,7 @@ function getSidebarContent(activeSection: string): SidebarContent {
                 { icon: <Flag size={14} className="text-orange-400" />, label: "Client presentation" },
               ],
             },
-            { icon: <Archive size={16} className="text-neutral-50" />, label: "Archived" },
+            { icon: <Archive size={16} className="text-foreground" />, label: "Archived" },
           ],
         },
       ],
@@ -423,30 +404,30 @@ function getSidebarContent(activeSection: string): SidebarContent {
         {
           title: "Quick Actions",
           items: [
-            { icon: <AddLarge size={16} className="text-neutral-50" />, label: "New project" },
-            { icon: <Filter size={16} className="text-neutral-50" />, label: "Filter projects" },
+            { icon: <AddLarge size={16} className="text-foreground" />, label: "New project" },
+            { icon: <Filter size={16} className="text-foreground" />, label: "Filter projects" },
           ],
         },
         {
           title: "Active Projects",
           items: [
             {
-              icon: <FolderOpen size={16} className="text-neutral-50" />,
+              icon: <FolderOpen size={16} className="text-foreground" />,
               label: "Web Application",
               hasDropdown: true,
               children: [
-                { icon: <Task size={14} className="text-neutral-300" />, label: "Frontend development" },
-                { icon: <Task size={14} className="text-neutral-300" />, label: "API integration" },
-                { icon: <Task size={14} className="text-neutral-300" />, label: "Testing & QA" },
+                { icon: <Task size={14} className="text-foreground" />, label: "Frontend development" },
+                { icon: <Task size={14} className="text-foreground" />, label: "API integration" },
+                { icon: <Task size={14} className="text-foreground" />, label: "Testing & QA" },
               ],
             },
             {
-              icon: <FolderOpen size={16} className="text-neutral-50" />,
+              icon: <FolderOpen size={16} className="text-foreground" />,
               label: "Mobile App",
               hasDropdown: true,
               children: [
-                { icon: <Task size={14} className="text-neutral-300" />, label: "UI/UX design" },
-                { icon: <Task size={14} className="text-neutral-300" />, label: "Native development" },
+                { icon: <Task size={14} className="text-foreground" />, label: "UI/UX design" },
+                { icon: <Task size={14} className="text-foreground" />, label: "Native development" },
               ],
             },
           ],
@@ -454,8 +435,8 @@ function getSidebarContent(activeSection: string): SidebarContent {
         {
           title: "Other",
           items: [
-            { icon: <CheckmarkOutline size={16} className="text-neutral-50" />, label: "Completed" },
-            { icon: <Archive size={16} className="text-neutral-50" />, label: "Archived" },
+            { icon: <CheckmarkOutline size={16} className="text-foreground" />, label: "Completed" },
+            { icon: <Archive size={16} className="text-foreground" />, label: "Archived" },
           ],
         },
       ],
@@ -467,32 +448,32 @@ function getSidebarContent(activeSection: string): SidebarContent {
         {
           title: "Views",
           items: [
-            { icon: <View size={16} className="text-neutral-50" />, label: "Month view" },
-            { icon: <CalendarIcon size={16} className="text-neutral-50" />, label: "Week view" },
-            { icon: <Time size={16} className="text-neutral-50" />, label: "Day view" },
+            { icon: <View size={16} className="text-foreground" />, label: "Month view" },
+            { icon: <CalendarIcon size={16} className="text-foreground" />, label: "Week view" },
+            { icon: <Time size={16} className="text-foreground" />, label: "Day view" },
           ],
         },
         {
           title: "Events",
           items: [
             {
-              icon: <Time size={16} className="text-neutral-50" />,
+              icon: <Time size={16} className="text-foreground" />,
               label: "Today's events",
               hasDropdown: true,
               children: [
-                { icon: <UserMultiple size={14} className="text-neutral-300" />, label: "Team standup (9:00 AM)" },
-                { icon: <UserIcon size={14} className="text-neutral-300" />, label: "Client call (2:00 PM)" },
-                { icon: <UserMultiple size={14} className="text-neutral-300" />, label: "Project review (4:00 PM)" },
+                { icon: <UserMultiple size={14} className="text-foreground" />, label: "Team standup (9:00 AM)" },
+                { icon: <UserIcon size={14} className="text-foreground" />, label: "Client call (2:00 PM)" },
+                { icon: <UserMultiple size={14} className="text-foreground" />, label: "Project review (4:00 PM)" },
               ],
             },
-            { icon: <CalendarIcon size={16} className="text-neutral-50" />, label: "Upcoming events" },
+            { icon: <CalendarIcon size={16} className="text-foreground" />, label: "Upcoming events" },
           ],
         },
         {
           title: "Quick Actions",
           items: [
-            { icon: <AddLarge size={16} className="text-neutral-50" />, label: "New event" },
-            { icon: <Share size={16} className="text-neutral-50" />, label: "Share calendar" },
+            { icon: <AddLarge size={16} className="text-foreground" />, label: "New event" },
+            { icon: <Share size={16} className="text-foreground" />, label: "Share calendar" },
           ],
         },
       ],
@@ -505,22 +486,22 @@ function getSidebarContent(activeSection: string): SidebarContent {
           title: "My Teams",
           items: [
             {
-              icon: <Group size={16} className="text-neutral-50" />,
+              icon: <Group size={16} className="text-foreground" />,
               label: "Development Team",
               hasDropdown: true,
               children: [
-                { icon: <UserIcon size={14} className="text-neutral-300" />, label: "John Doe (Lead)" },
-                { icon: <UserIcon size={14} className="text-neutral-300" />, label: "Jane Smith" },
-                { icon: <UserIcon size={14} className="text-neutral-300" />, label: "Mike Johnson" },
+                { icon: <UserIcon size={14} className="text-foreground" />, label: "John Doe (Lead)" },
+                { icon: <UserIcon size={14} className="text-foreground" />, label: "Jane Smith" },
+                { icon: <UserIcon size={14} className="text-foreground" />, label: "Mike Johnson" },
               ],
             },
             {
-              icon: <Group size={16} className="text-neutral-50" />,
+              icon: <Group size={16} className="text-foreground" />,
               label: "Design Team",
               hasDropdown: true,
               children: [
-                { icon: <UserIcon size={14} className="text-neutral-300" />, label: "Sarah Wilson" },
-                { icon: <UserIcon size={14} className="text-neutral-300" />, label: "Tom Brown" },
+                { icon: <UserIcon size={14} className="text-foreground" />, label: "Sarah Wilson" },
+                { icon: <UserIcon size={14} className="text-foreground" />, label: "Tom Brown" },
               ],
             },
           ],
@@ -528,8 +509,8 @@ function getSidebarContent(activeSection: string): SidebarContent {
         {
           title: "Quick Actions",
           items: [
-            { icon: <AddLarge size={16} className="text-neutral-50" />, label: "Invite member" },
-            { icon: <UserMultiple size={16} className="text-neutral-50" />, label: "Manage teams" },
+            { icon: <AddLarge size={16} className="text-foreground" />, label: "Invite member" },
+            { icon: <UserMultiple size={16} className="text-foreground" />, label: "Manage teams" },
           ],
         },
       ],
@@ -541,22 +522,22 @@ function getSidebarContent(activeSection: string): SidebarContent {
         {
           title: "Reports",
           items: [
-            { icon: <Report size={16} className="text-neutral-50" />, label: "Performance report" },
-            { icon: <ChartBar size={16} className="text-neutral-50" />, label: "Task completion" },
-            { icon: <Analytics size={16} className="text-neutral-50" />, label: "Team productivity" },
+            { icon: <Report size={16} className="text-foreground" />, label: "Performance report" },
+            { icon: <ChartBar size={16} className="text-foreground" />, label: "Task completion" },
+            { icon: <Analytics size={16} className="text-foreground" />, label: "Team productivity" },
           ],
         },
         {
           title: "Insights",
           items: [
             {
-              icon: <StarFilled size={16} className="text-neutral-50" />,
+              icon: <StarFilled size={16} className="text-foreground" />,
               label: "Key metrics",
               hasDropdown: true,
               children: [
-                { icon: <CheckmarkOutline size={14} className="text-neutral-300" />, label: "Tasks completed: 24" },
-                { icon: <Time size={14} className="text-neutral-300" />, label: "Avg. completion time: 2.5d" },
-                { icon: <UserMultiple size={14} className="text-neutral-300" />, label: "Team efficiency: 87%" },
+                { icon: <CheckmarkOutline size={14} className="text-foreground" />, label: "Tasks completed: 24" },
+                { icon: <Time size={14} className="text-foreground" />, label: "Avg. completion time: 2.5d" },
+                { icon: <UserMultiple size={14} className="text-foreground" />, label: "Team efficiency: 87%" },
               ],
             },
           ],
@@ -570,31 +551,31 @@ function getSidebarContent(activeSection: string): SidebarContent {
         {
           title: "Quick Actions",
           items: [
-            { icon: <CloudUpload size={16} className="text-neutral-50" />, label: "Upload file" },
-            { icon: <AddLarge size={16} className="text-neutral-50" />, label: "New folder" },
+            { icon: <CloudUpload size={16} className="text-foreground" />, label: "Upload file" },
+            { icon: <AddLarge size={16} className="text-foreground" />, label: "New folder" },
           ],
         },
         {
           title: "Recent Files",
           items: [
             {
-              icon: <DocumentAdd size={16} className="text-neutral-50" />,
+              icon: <DocumentAdd size={16} className="text-foreground" />,
               label: "Recent documents",
               hasDropdown: true,
               children: [
-                { icon: <DocumentAdd size={14} className="text-neutral-300" />, label: "Project proposal.pdf" },
-                { icon: <DocumentAdd size={14} className="text-neutral-300" />, label: "Meeting notes.docx" },
-                { icon: <DocumentAdd size={14} className="text-neutral-300" />, label: "Design specs.figma" },
+                { icon: <DocumentAdd size={14} className="text-foreground" />, label: "Project proposal.pdf" },
+                { icon: <DocumentAdd size={14} className="text-foreground" />, label: "Meeting notes.docx" },
+                { icon: <DocumentAdd size={14} className="text-foreground" />, label: "Design specs.figma" },
               ],
             },
-            { icon: <Share size={16} className="text-neutral-50" />, label: "Shared with me" },
+            { icon: <Share size={16} className="text-foreground" />, label: "Shared with me" },
           ],
         },
         {
           title: "Organization",
           items: [
-            { icon: <Folder size={16} className="text-neutral-50" />, label: "All folders" },
-            { icon: <Archive size={16} className="text-neutral-50" />, label: "Archived files" },
+            { icon: <Folder size={16} className="text-foreground" />, label: "All folders" },
+            { icon: <Archive size={16} className="text-foreground" />, label: "Archived files" },
           ],
         },
       ],
@@ -606,25 +587,25 @@ function getSidebarContent(activeSection: string): SidebarContent {
         {
           title: "Account",
           items: [
-            { icon: <UserIcon size={16} className="text-neutral-50" />, label: "Profile settings" },
-            { icon: <Security size={16} className="text-neutral-50" />, label: "Security" },
-            { icon: <Notification size={16} className="text-neutral-50" />, label: "Notifications" },
+            { icon: <UserIcon size={16} className="text-foreground" />, label: "Profile settings" },
+            { icon: <Security size={16} className="text-foreground" />, label: "Security" },
+            { icon: <Notification size={16} className="text-foreground" />, label: "Notifications" },
           ],
         },
         {
           title: "Workspace",
           items: [
             {
-              icon: <SettingsIcon size={16} className="text-neutral-50" />,
+              icon: <SettingsIcon size={16} className="text-foreground" />,
               label: "Preferences",
               hasDropdown: true,
               children: [
-                { icon: <View size={14} className="text-neutral-300" />, label: "Theme settings" },
-                { icon: <Time size={14} className="text-neutral-300" />, label: "Time zone" },
-                { icon: <Notification size={14} className="text-neutral-300" />, label: "Default notifications" },
+                { icon: <View size={14} className="text-foreground" />, label: "Theme settings" },
+                { icon: <Time size={14} className="text-foreground" />, label: "Time zone" },
+                { icon: <Notification size={14} className="text-foreground" />, label: "Default notifications" },
               ],
             },
-            { icon: <Integration size={16} className="text-neutral-50" />, label: "Integrations" },
+            { icon: <Integration size={16} className="text-foreground" />, label: "Integrations" },
           ],
         },
       ],
@@ -652,14 +633,14 @@ const IconNavButton = memo(function IconNavButton({
       <button
         type="button"
         className={`flex items-center justify-center rounded-lg size-10 min-w-10 transition-colors duration-500
-          ${isActive ? "bg-neutral-800 text-neutral-50" : "hover:bg-neutral-800 text-neutral-400 hover:text-neutral-300"}`}
+          ${isActive ? "bg-background-accent text-foreground" : "hover:bg-background-accent text-muted-foreground hover:text-foreground"}`}
         style={{ transitionTimingFunction: ANIMATION.SPRING_EASING }}
         onClick={onClick}
       >
         {children}
       </button>
       {tooltip && (
-        <div className="absolute left-full ml-2 top-1/2 -translate-y-1/2 bg-neutral-900 text-neutral-100 text-xs px-2 py-1 rounded-md opacity-0 group-hover:opacity-100 transition-opacity duration-200 pointer-events-none whitespace-nowrap z-50 border border-neutral-700">
+        <div className="absolute left-full ml-2 top-1/2 -translate-y-1/2 bg-background text-foreground text-xs px-2 py-1 rounded-md opacity-0 group-hover:opacity-100 transition-opacity duration-200 pointer-events-none whitespace-nowrap z-50 border border-border">
           {tooltip}
         </div>
       )}
@@ -680,6 +661,7 @@ const IconNavigation = memo(function IconNavigation({
   onToggleRightSidebar: () => void;
   onSearchClick?: () => void;
 }) {
+  const { setTheme, theme } = useTheme();
   const navItems = useMemo(() => [
     { id: "dashboard", icon: <Dashboard size={16} />, label: "Dashboard", tooltip: "Dashboard" },
     { id: "tasks", icon: <Task size={16} />, label: "Tasks", tooltip: "Tasks" },
@@ -691,7 +673,7 @@ const IconNavigation = memo(function IconNavigation({
   ], []);
 
   return (
-    <aside className="bg-black flex flex-col gap-2 items-center p-4 w-16 h-screen border-r border-neutral-800 rounded-l-2xl">
+    <aside className="bg-background flex flex-col gap-2 items-center p-4 w-16 h-screen border-r border-border rounded-l-2xl">
       {/* Logo */}
       <div className="mb-2 size-10 flex items-center justify-center">
         <div className="size-7">
@@ -726,21 +708,21 @@ const IconNavigation = memo(function IconNavigation({
       {SIDEBAR_CONFIG.SHOW_DETAIL_SIDEBAR && (
         <div className="flex flex-col gap-2 w-full items-center mb-2">
           <IconNavButton onClick={onToggleRightSidebar} tooltip={isRightSidebarVisible ? "Hide sidebar" : "Show sidebar"}>
-            <svg 
+            <svg
               className={`transition-transform duration-300 ${isRightSidebarVisible ? 'rotate-180' : ''}`}
-              width="16" 
-              height="16" 
-              viewBox="0 0 16 16" 
+              width="16"
+              height="16"
+              viewBox="0 0 16 16"
               fill="none"
-              style={{ 
+              style={{
                 transitionTimingFunction: "cubic-bezier(0.68, -0.55, 0.265, 1.55)"
               }}
             >
-              <path 
-                d="M6 4L10 8L6 12" 
-                stroke="currentColor" 
-                strokeWidth="2" 
-                strokeLinecap="round" 
+              <path
+                d="M6 4L10 8L6 12"
+                stroke="currentColor"
+                strokeWidth="2"
+                strokeLinecap="round"
                 strokeLinejoin="round"
               />
             </svg>
@@ -759,12 +741,22 @@ const IconNavigation = memo(function IconNavigation({
               <AvatarCircle />
             </div>
             {SIDEBAR_CONFIG.SHOW_TOOLTIPS && (
-              <div className="absolute left-full ml-2 top-1/2 -translate-y-1/2 bg-neutral-900 text-neutral-100 text-xs px-2 py-1 rounded-md opacity-0 group-hover:opacity-100 transition-opacity duration-200 pointer-events-none whitespace-nowrap z-50 border border-neutral-700">
+              <div className="absolute left-full ml-2 top-1/2 -translate-y-1/2 bg-background text-foreground text-xs px-2 py-1 rounded-md opacity-0 group-hover:opacity-100 transition-opacity duration-200 pointer-events-none whitespace-nowrap z-50 border border-border">
                 Profile
               </div>
             )}
           </div>
         )}
+      </div>
+
+      {/* Theme Toggle */}
+      <div className="flex flex-col gap-2 w-full items-center mb-2">
+        <IconNavButton
+          onClick={() => setTheme(theme === 'dark' ? 'light' : 'dark')}
+          tooltip={`Switch to ${theme === 'dark' ? 'light' : 'dark'} mode`}
+        >
+          {theme === 'dark' ? <Light size={16} /> : <Asleep size={16} />}
+        </IconNavButton>
       </div>
     </aside>
   );
@@ -787,7 +779,7 @@ function SectionTitle({
         <button
           type="button"
           onClick={onToggleCollapse}
-          className="flex items-center justify-center rounded-lg size-10 min-w-10 transition-all duration-500 hover:bg-neutral-800 text-neutral-400 hover:text-neutral-300"
+          className="flex items-center justify-center rounded-lg size-10 min-w-10 transition-all duration-500 hover:bg-background-accent text-muted-foreground hover:text-foreground"
           style={{ transitionTimingFunction: ANIMATION.SPRING_EASING }}
           aria-label="Expand sidebar"
         >
@@ -804,13 +796,13 @@ function SectionTitle({
       <div className="flex items-center justify-between">
         <div className="flex items-center h-10">
           <div className="px-2 py-1">
-            <div className="font-['Lexend:SemiBold',sans-serif] text-[18px] text-neutral-50 leading-[27px]">
+            <div className="font-['Lexend:SemiBold',sans-serif] text-[18px] text-foreground leading-[27px]">
               {title}
             </div>
           </div>
-          </div>
-          </div>
-          </div>
+        </div>
+      </div>
+    </div>
   );
 }
 
@@ -832,18 +824,15 @@ const DetailSidebar = memo(function DetailSidebar({ activeSection, isVisible }: 
 
   return (
     <aside
-      className={`bg-black flex flex-col gap-4 items-start rounded-r-2xl transition-all duration-300 h-screen ${
-        isVisible 
-          ? "w-80 p-4" 
-          : "w-0 min-w-0 p-0 overflow-hidden"
-      }`}
-      style={{ 
+      className={`bg-background flex flex-col gap-4 items-start rounded-r-2xl transition-all duration-300 h-screen ${isVisible
+        ? "w-80 p-4"
+        : "w-0 min-w-0 p-0 overflow-hidden"
+        }`}
+      style={{
         transitionTimingFunction: "cubic-bezier(0.68, -0.55, 0.265, 1.55)",
         transitionProperty: "width, padding"
       }}
     >
-      {isVisible && !isCollapsed && SIDEBAR_CONFIG.SHOW_BRAND_LOGO && <BrandBadge />}
-
       {isVisible && (
         <>
           <SectionTitle title={content.title} onToggleCollapse={toggleCollapse} isCollapsed={isCollapsed} />
@@ -853,9 +842,8 @@ const DetailSidebar = memo(function DetailSidebar({ activeSection, isVisible }: 
 
       {isVisible && (
         <div
-          className={`flex flex-col w-full overflow-y-auto transition-all duration-500 ${
-            isCollapsed ? "gap-2 items-center" : "gap-4 items-start"
-          }`}
+          className={`flex flex-col w-full overflow-y-auto transition-all duration-500 ${isCollapsed ? "gap-2 items-center" : "gap-4 items-start"
+            }`}
           style={{ transitionTimingFunction: ANIMATION.SPRING_EASING }}
         >
           {content.sections.map((section, index) => (
@@ -871,13 +859,13 @@ const DetailSidebar = memo(function DetailSidebar({ activeSection, isVisible }: 
       )}
 
       {isVisible && !isCollapsed && SIDEBAR_CONFIG.SHOW_USER_PROFILE && (
-        <div className="w-full mt-auto pt-2 border-t border-neutral-800">
+        <div className="w-full mt-auto pt-2 border-t border-border">
           <div className="flex items-center gap-2 px-2 py-2">
             <AvatarCircle />
-            <div className="font-['Lexend:Regular',sans-serif] text-[14px] text-neutral-50">Text content</div>
+            <div className="font-['Lexend:Regular',sans-serif] text-[14px] text-foreground">Text content</div>
             <button
               type="button"
-              className="ml-auto size-8 rounded-md flex items-center justify-center hover:bg-neutral-800"
+              className="ml-auto size-8 rounded-md flex items-center justify-center hover:bg-background-accent"
               aria-label="More"
             >
               <svg className="size-4" viewBox="0 0 16 16" fill="none">
@@ -915,15 +903,13 @@ function MenuItem({
 
   return (
     <div
-      className={`relative shrink-0 transition-all duration-500 ${
-        isCollapsed ? "w-full flex justify-center" : "w-full"
-      }`}
+      className={`relative shrink-0 transition-all duration-500 ${isCollapsed ? "w-full flex justify-center" : "w-full"
+        }`}
       style={{ transitionTimingFunction: ANIMATION.SPRING_EASING }}
     >
       <div
-        className={`rounded-lg cursor-pointer transition-all duration-500 flex items-center relative ${
-          item.isActive ? "bg-neutral-800" : "hover:bg-neutral-800"
-        } ${isCollapsed ? "w-10 min-w-10 h-10 justify-center p-4" : "w-full h-10 px-4 py-2"}`}
+        className={`rounded-lg cursor-pointer transition-all duration-500 flex items-center relative ${item.isActive ? "bg-background-accent" : "hover:bg-background-accent"
+          } ${isCollapsed ? "w-10 min-w-10 h-10 justify-center p-4" : "w-full h-10 px-4 py-2"}`}
         style={{ transitionTimingFunction: ANIMATION.SPRING_EASING }}
         onClick={handleClick}
         title={isCollapsed ? item.label : undefined}
@@ -931,26 +917,24 @@ function MenuItem({
         <div className="flex items-center justify-center shrink-0">{item.icon}</div>
 
         <div
-          className={`flex-1 relative transition-opacity duration-500 overflow-hidden ${
-            isCollapsed ? "opacity-0 w-0" : "opacity-100 ml-3"
-          }`}
+          className={`flex-1 relative transition-opacity duration-500 overflow-hidden ${isCollapsed ? "opacity-0 w-0" : "opacity-100 ml-3"
+            }`}
           style={{ transitionTimingFunction: ANIMATION.SPRING_EASING }}
         >
-          <div className="font-['Lexend:Regular',sans-serif] text-[14px] text-neutral-50 leading-[20px] truncate">
+          <div className="font-['Lexend:Regular',sans-serif] text-[14px] text-foreground leading-[20px] truncate">
             {item.label}
           </div>
         </div>
 
         {item.hasDropdown && (
           <div
-            className={`flex items-center justify-center shrink-0 transition-opacity duration-500 ${
-              isCollapsed ? "opacity-0 w-0" : "opacity-100 ml-2"
-            }`}
+            className={`flex items-center justify-center shrink-0 transition-opacity duration-500 ${isCollapsed ? "opacity-0 w-0" : "opacity-100 ml-2"
+              }`}
             style={{ transitionTimingFunction: ANIMATION.SPRING_EASING }}
           >
             <ChevronDownIcon
               size={16}
-              className="text-neutral-50 transition-transform duration-500"
+              className="text-foreground transition-transform duration-500"
               style={{
                 transitionTimingFunction: ANIMATION.SPRING_EASING,
                 transform: isExpanded ? "rotate(180deg)" : "rotate(0deg)",
@@ -967,11 +951,11 @@ function SubMenuItem({ item, onItemClick }: { item: MenuItemT; onItemClick?: () 
   return (
     <div className="w-full pl-9 pr-1 py-px">
       <div
-        className="h-10 w-full rounded-lg cursor-pointer transition-colors hover:bg-neutral-800 flex items-center px-3 py-1"
+        className="h-10 w-full rounded-lg cursor-pointer transition-colors hover:bg-background-accent flex items-center px-3 py-1"
         onClick={onItemClick}
       >
         <div className="flex-1 min-w-0">
-          <div className="font-['Lexend:Regular',sans-serif] text-[14px] text-neutral-300 leading-[18px] truncate">
+          <div className="font-['Lexend:Regular',sans-serif] text-[14px] text-foreground leading-[18px] truncate">
             {item.label}
           </div>
         </div>
@@ -994,13 +978,12 @@ function MenuSection({
   return (
     <div className="flex flex-col w-full">
       <div
-        className={`relative shrink-0 w-full transition-all duration-500 overflow-hidden ${
-          isCollapsed ? "h-0 opacity-0" : "h-10 opacity-100"
-        }`}
+        className={`relative shrink-0 w-full transition-all duration-500 overflow-hidden ${isCollapsed ? "h-0 opacity-0" : "h-10 opacity-100"
+          }`}
         style={{ transitionTimingFunction: ANIMATION.SPRING_EASING }}
       >
         <div className="flex items-center h-10 px-4">
-          <div className="font-['Lexend:Regular',sans-serif] text-[14px] text-neutral-400">
+          <div className="font-['Lexend:Regular',sans-serif] text-[14px] text-muted-foreground">
             {section.title}
           </div>
         </div>
@@ -1059,7 +1042,7 @@ const TwoLevelSidebar = memo(function TwoLevelSidebar({ onSearchClick }: { onSea
       // Early return for non-target keys
       if (event.key.toLowerCase() !== SIDEBAR_CONFIG.KEYBOARD_SHORTCUTS.TOGGLE_SIDEBAR) return;
       if (!(event.ctrlKey || event.metaKey)) return;
-      
+
       event.preventDefault();
       toggleRightSidebar();
     };
@@ -1075,16 +1058,16 @@ const TwoLevelSidebar = memo(function TwoLevelSidebar({ onSearchClick }: { onSea
 
   return (
     <div className="flex flex-row">
-      <IconNavigation 
-        activeSection={activeSection} 
+      <IconNavigation
+        activeSection={activeSection}
         onSectionChange={handleSectionChange}
         isRightSidebarVisible={isRightSidebarVisible}
         onToggleRightSidebar={toggleRightSidebar}
         onSearchClick={onSearchClick}
       />
       {SIDEBAR_CONFIG.SHOW_DETAIL_SIDEBAR && (
-        <DetailSidebar 
-          activeSection={activeSection} 
+        <DetailSidebar
+          activeSection={activeSection}
           isVisible={isRightSidebarVisible}
         />
       )}
@@ -1096,7 +1079,7 @@ const TwoLevelSidebar = memo(function TwoLevelSidebar({ onSearchClick }: { onSea
 
 export const Sidebar = memo(function Sidebar({ onSearchClick }: { onSearchClick?: () => void }) {
   return (
-    <div className="bg-black h-screen">
+    <div className="bg-background text-foreground h-screen transition-colors duration-300">
       <TwoLevelSidebar onSearchClick={onSearchClick} />
     </div>
   );

@@ -202,11 +202,11 @@ const CommandPalette = memo(forwardRef<CommandPaletteHandle, {}>(function Comman
       }}
     >
       <div
-        className="w-full max-w-2xl bg-black rounded-lg shadow-2xl border border-neutral-800 overflow-hidden"
+        className="w-full max-w-2xl bg-background rounded-lg shadow-2xl border border-border overflow-hidden"
         onClick={(e) => e.stopPropagation()}
       >
         {/* Search Input */}
-        <div className="border-b border-neutral-800 p-4">
+        <div className="border-b border-border p-4">
           <div className="flex items-center gap-3">
             <SearchIcon size={18} className="text-neutral-500 shrink-0" />
             <input
@@ -242,7 +242,7 @@ const CommandPalette = memo(forwardRef<CommandPaletteHandle, {}>(function Comman
           ) : (
             groupedItems.map((group, groupIndex) => (
               <div key={group.category}>
-                <div className="px-4 py-2 text-xs font-semibold text-neutral-600 uppercase tracking-wider bg-neutral-900 sticky top-0">
+                <div className="px-4 py-2 text-xs font-semibold text-muted-foreground uppercase tracking-wider bg-background sticky top-0">
                   {group.category}
                 </div>
                 {group.items.map((item, itemIndex) => {
@@ -256,26 +256,27 @@ const CommandPalette = memo(forwardRef<CommandPaletteHandle, {}>(function Comman
                       key={item.id}
                       onClick={() => handleSelectItem(item)}
                       onMouseEnter={() => setSelectedIndex(globalIndex)}
-                      className={`px-4 py-3 cursor-pointer transition-colors border-l-2 flex items-center gap-3 ${
-                        isSelected
-                          ? "bg-neutral-900 border-l-blue-600"
-                          : "bg-black border-l-transparent hover:bg-neutral-900"
-                      }`}
+                      className={`px-4 py-3 cursor-pointer transition-colors border-l-2 flex items-center gap-3 ${isSelected
+                        ? "bg-foreground/10 border-l-blue-600"
+                        : "bg-background border-l-transparent hover:bg-foreground/10"
+                        }`}
                     >
-                      <div className="text-neutral-500">{item.icon}</div>
+                      <div className="text-muted-foreground">{item.icon}</div>
                       <div className="flex-1 min-w-0">
-                        <p className="text-sm font-medium text-neutral-100 truncate">
+                        <p className="text-sm font-medium text-foreground truncate">
                           {item.title}
                         </p>
-                        <p className="text-xs text-neutral-600 truncate">
+                        <p className="text-xs text-muted-foreground truncate">
                           {item.description}
                         </p>
                       </div>
-                      {item.badge && (
-                        <span className="text-xs text-neutral-600 whitespace-nowrap">
-                          {item.badge}
-                        </span>
-                      )}
+                      {
+                        item.badge && (
+                          <span className="text-xs text-muted-foreground whitespace-nowrap">
+                            {item.badge}
+                          </span>
+                        )
+                      }
                       {isSelected && (
                         <ChevronRight
                           size={16}
@@ -291,7 +292,7 @@ const CommandPalette = memo(forwardRef<CommandPaletteHandle, {}>(function Comman
         </div>
 
         {/* Footer */}
-        <div className="border-t border-neutral-800 px-4 py-3 bg-neutral-900 text-xs text-neutral-600 flex items-center justify-between">
+        <div className="border-t border-border px-4 py-3 bg-background text-xs text-muted-foreground flex items-center justify-between">
           <div className="flex gap-3">
             <span>
               <span className="text-neutral-500">↑↓</span> Navigate
@@ -304,7 +305,7 @@ const CommandPalette = memo(forwardRef<CommandPaletteHandle, {}>(function Comman
             </span>
           </div>
         </div>
-      </div>
+      </div >
 
       <style jsx>{`
         .custom-scrollbar::-webkit-scrollbar {
@@ -321,7 +322,7 @@ const CommandPalette = memo(forwardRef<CommandPaletteHandle, {}>(function Comman
           background: #404040;
         }
       `}</style>
-    </div>
+    </div >
   );
 }));
 

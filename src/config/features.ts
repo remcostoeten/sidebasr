@@ -1,5 +1,3 @@
-// Simple, typed feature flags with environment + local override support
-
 export type FeatureFlagKey =
   | "commandPalette"
   | "rightSidebar"
@@ -15,7 +13,6 @@ const DEFAULT_FLAGS: FeatureFlags = {
   projectsTab: true,
 };
 
-// Optional: allow overriding defaults using NEXT_PUBLIC flags
 function readEnvFlag(name: string): boolean | undefined {
   const raw = process.env[name];
   if (raw === undefined) return undefined;
@@ -29,7 +26,6 @@ export const flags: FeatureFlags = {
   projectsTab: readEnvFlag("NEXT_PUBLIC_FF_PROJECTS_TAB") ?? DEFAULT_FLAGS.projectsTab,
 };
 
-// Convenience helpers
 export const isEnabled = (key: FeatureFlagKey) => flags[key];
 
 
