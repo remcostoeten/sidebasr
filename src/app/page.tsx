@@ -2,13 +2,14 @@
 
 import Image from "next/image";
 import Link from "next/link";
-import { Sidebar } from "@/components/ui/sidebar-component"
-import CommandPalette from "@/components/ui/command-palette"
 import { useRef } from "react";
-import { useFeatureFlag } from "@/components/ui/feature-flags-provider";
+import { Sidebar } from "@/features/sidebar/ui/sidebar"
+import { CommandPalette } from "@/features/command-palette/ui/command-palette"
+import { useFeatureFlag } from "@/features/feature-flags/ui/feature-flags-provider";
+import { CommandPaletteHandle } from "@/features/command-palette/domain/types";
 
 export default function Home() {
-  const commandPaletteRef = useRef<any>(null);
+  const commandPaletteRef = useRef<CommandPaletteHandle>(null);
   const showCommandPalette = useFeatureFlag("commandPalette");
 
   return (
